@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rock Paper Scissors</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Rock • Paper • Scissors</h1>
+    <p class="lead">Make your move — first to the chosen wins. Tip: use keys <strong>R</strong>, <strong>P</strong>, <strong>S</strong>.</p>
+
+    <div class="score">
+      <div class="box">
+        <div class="small">You</div>
+        <div id="playerScore" style="font-size:1.3rem;font-weight:700">0</div>
+      </div>
+      <div class="box">
+        <div class="small">Computer</div>
+        <div id="compScore" style="font-size:1.3rem;font-weight:700">0</div>
+      </div>
+      <div style="margin-left:auto" class="small">Round: <span id="round">0</span></div>
+    </div>
+
+    <div class="choices" role="group" aria-label="Make your choice">
+      <button class="choice" data-move="rock" id="rock"><span class="emoji">✊</span> <span>Rock</span></button>
+      <button class="choice" data-move="paper" id="paper"><span class="emoji">✋</span> <span>Paper</span></button>
+      <button class="choice" data-move="scissors" id="scissors"><span class="emoji">✌️</span> <span>Scissors</span></button>
+    </div>
+
+    <div class="status" id="status">Make your move!</div>
+
+    <div class="history" id="history"></div>
+
+    <div class="controls">
+      <label class="small">First to <input type="number" id="target" min="1" value="3"> wins</label>
+      <button id="reset">Reset</button>
+      <div style="margin-left:auto" class="small">© Rock-Paper-Scissors</div>
+    </div>
+
+    <footer class="small">Keyboard: <strong>R</strong>=Rock, <strong>P</strong>=Paper, <strong>S</strong>=Scissors</footer>
+  </main>
+
+  <script>
+    (function(){
+      const choices = ['rock','paper','scissors'];
+      const beats = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
+
+      const playerScoreEl = document.getElementById('playerScore');
+      const compScoreEl = document.getElementById('compScore');
+      const statusEl = document.getElementById('status');
+      const historyEl = document.getElementById('history');
+      const roundEl = document.getElementById('round');
+      const targetEl = document.getElementById('target');
+
+      let playerScore = 0, compScore = 0, round = 0;
+
+      function computerPick(){
+        return choices[Math.floor(Math.random()*choices.length)];
+      }
+
+      function play(playerMove){
+        const compMove = computerPick();
+        round++;
+        roundEl.textContent = round;
+
+        const playerWins = beats[playerMove] === compMove;
+        const compWins = beats[compMove] === playerMove;
+
+        if(playerWins){
+          playerScore++;
+          playerScoreEl.textContent = playerScore;
+          statusEl.textContent = `You win — ${capitalize(playerMove)} beats ${capitalize(compMove)} ✅`;
+          showFlash(statusEl,'result-win');
+        } else if(compWins){
+          compScore++;
+          compScoreEl.textContent = compScore;
+          statusEl.textContent = `You lose — ${capitalize(compMove)} beats ${capitalize(playerMove)} ❌`;
+          showFlash(statusEl,'result-lose');
+        } else {
+          statusEl.textContent = `Tie — both chose ${capitalize(playerMove)} 🤝`;
+          showFlash(statusEl,'');
+        }
+
+        addHistory(round, playerMove, compMove, playerWins ? 'Win' : compWins ? 'Lose' : 'Tie');
+        checkEnd();
+      }
+
+      function addHistory(r, p, c, res){
+        const entry = document.createElement('div');
+        entry.textContent = `#${r} — You: ${capitalize(p)} vs Computer: ${capitalize(c)} — ${res}`;
+        historyEl.prepend(entry);
+      }
+
+      function checkEnd(){
+        const target = Math.max(1, parseInt(targetEl.value) || 3);
+        if(playerScore >= target || compScore >= target){
+          const winner = playerScore > compScore ? 'You win the match 🎉' : 'Computer wins the match 🤖';
+          statusEl.textContent = `${winner} — final ${playerScore} : ${compScore}`;
+          disableChoices(true);
+        }
+      }
+
+      function reset(all=true){
+        playerScore = 0; compScore = 0; round = 0;
+        playerScoreEl.textContent = playerScore;
+        compScoreEl.textContent = compScore;
+        roundEl.textContent = round;
+        statusEl.textContent = 'Make your move!';
+        historyEl.textContent = '';
+        disableChoices(false);
+      }
+
+      function disableChoices(turnOff){
+        document.querySelectorAll('button.choice').forEach(b=>b.disabled = !!turnOff);
+      }
+
+      function capitalize(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+      function showFlash(el, cls){
+        el.classList.remove('result-win','result-lose');
+        if(cls) el.classList.add(cls);
+        setTimeout(()=>{ el.classList.remove('result-win','result-lose') },900);
+      }
+
+      // Event listeners
+      document.querySelectorAll('button.choice').forEach(btn=>{
+        btn.addEventListener('click',e=>{
+          const move = btn.getAttribute('data-move');
+          flashChoice(btn);
+          play(move);
+        });
+      });
+
+      document.getElementById('reset').addEventListener('click',()=> reset());
+
+      // Keyboard support
+      window.addEventListener('keydown', e=>{
+        if(e.target.tagName === 'INPUT') return; // ignore when typing
+        const key = e.key.toLowerCase();
+        if(key === 'r') trigger('rock');
+        if(key === 'p') trigger('paper');
+        if(key === 's') trigger('scissors');
+      });
+
+      function trigger(move){
+        const btn = document.querySelector(`button[data-move="${move}"]`);
+        if(!btn || btn.disabled) return;
+        flashChoice(btn);
+        play(move);
+      }
+
+      function flashChoice(btn){
+        btn.classList.add('highlight');
+        setTimeout(()=>btn.classList.remove('highlight'),280);
+      }
+
+      // Accessibility: announce status changes
+      const liveRegion = document.createElement('div');
+      liveRegion.setAttribute('aria-live','polite');
+      liveRegion.style.position='absolute';liveRegion.style.left='-9999px';
+      document.body.appendChild(liveRegion);
+
+      const statusObserver = new MutationObserver(()=>{
+        liveRegion.textContent = statusEl.textContent;
+      });
+      statusObserver.observe(statusEl,{childList:true});
+
+      // Initialize
+      reset();
+    })();
+  </script>
+</body>
+</html>

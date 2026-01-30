@@ -1,0 +1,31 @@
+:root{--bg:#0f172a;--card:#0b1220;--accent:#06b6d4;--win:#10b981;--lose:#ef4444;--muted:#94a3b8}
+*{box-sizing:border-box}
+body{font-family:Inter,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#e6eef6;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;position:relative;background:linear-gradient(180deg,#071023 0%, #071827 60%);overflow:hidden} 
+.card{width:100%;max-width:720px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:12px;padding:24px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 6px 30px rgba(2,6,23,0.6);position:relative;z-index:1}
+
+/* Decorative background: place an image at `assets/rps-bg.jpg` (recommended) or rely on the remote fallback below. The image is low-opacity, blurred, and non-interactive. */
+body::before{content:'';position:absolute;inset:0;background-image:url('assets/rps-bg.jpg'),url('https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=1600&q=60');background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0.06;filter:blur(6px) saturate(.9);z-index:0;pointer-events:none}
+
+h1{margin:0 0 8px;font-size:1.6rem}
+p.lead{margin:0 0 18px;color:var(--muted)}
+.score{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.score .box{background:rgba(255,255,255,0.02);padding:10px 12px;border-radius:10px;min-width:110px;text-align:center}
+.controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+.choices{display:flex;gap:8px;justify-content:center;margin-top:10px}
+button.choice{background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit;padding:12px 18px;border-radius:10px;cursor:pointer;font-size:1.05rem;display:flex;gap:10px;align-items:center;transition:transform .18s cubic-bezier(.2,.9,.3,1),box-shadow .18s ease,background-color .12s ease,border-color .12s ease,color .12s ease;min-width:120px;will-change:transform,box-shadow,background-color}
+button.choice:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 12px 30px rgba(6,182,212,0.12);background:rgba(6,182,212,0.06);border-color:rgba(6,182,212,0.18)}
+button.choice:active{transform:translateY(-2px) scale(.99);box-shadow:0 6px 14px rgba(3,7,18,0.35)}
+button.choice:focus-visible{outline:3px solid rgba(6,182,212,0.18);outline-offset:2px}
+button.choice span.emoji{font-size:1.5rem} 
+.status{margin-top:14px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.01);text-align:center;font-weight:600}
+.result-win{border:2px solid rgba(16,185,129,0.12);box-shadow:0 6px 20px rgba(16,185,129,0.06)}
+.result-lose{border:2px solid rgba(239,68,68,0.12);box-shadow:0 6px 20px rgba(239,68,68,0.06)}
+.history{margin-top:12px;color:var(--muted);font-size:.95rem}
+.small{font-size:.9rem;color:var(--muted)}
+input[type=number]{width:76px;padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+button#reset{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:9px;cursor:pointer;transition:background-color .12s ease,border-color .12s ease,transform .12s ease,box-shadow .12s ease}
+button#reset:hover{background:rgba(255,255,255,0.04);border-color:rgba(255,255,255,0.12);transform:translateY(-3px);box-shadow:0 8px 18px rgba(0,0,0,0.45)}
+button#reset:focus-visible{outline:3px solid rgba(6,182,212,0.12);outline-offset:2px}
+.highlight{outline:3px solid rgba(6,182,212,0.12)}
+footer{margin-top:14px;text-align:center;color:var(--muted);font-size:.85rem}
+@media (max-width:480px){.choices{flex-direction:column}.card{padding:18px}}
